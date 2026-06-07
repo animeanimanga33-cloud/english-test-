@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Level Test · A1 → C2</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0d0d;
+    --paper: #f5f0e8;
+    --cream: #ede8d8;
+    --gold: #c9a84c;
+    --gold-light: #f0d98a;
+    --red: #c0392b;
+    --green: #1a6b4a;
+    --blue: #1a3a6b;
+    --muted: #6b6456;
+    --border: rgba(13,13,13,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; padding: 0 1.25rem; }
+
+  /* ── SCREENS ── */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ── START ── */
+  #s-start {
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 0;
+    text-align: center;
+  }
+
+  .badge-row {
+    display: flex; gap: 10px; justify-content: center;
+    margin-bottom: 2rem;
+    animation: riseIn 0.6s ease both;
+  }
+  .badge {
+    padding: 5px 14px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    background: white;
+    color: var(--muted);
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(52px, 10vw, 88px);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -2px;
+    margin-bottom: 1.5rem;
+    animation: riseIn 0.6s 0.1s ease both;
+  }
+  .hero-title span { color: var(--gold); display: block; font-style: italic; }
+
+  .hero-sub {
+    font-size: 16px;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 400px;
+    margin: 0 auto 2.5rem;
+    animation: riseIn 0.6s 0.2s ease both;
+  }
+
+  .level-strip {
+    display: flex; gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 2.5rem;
+    animation: riseIn 0.6s 0.3s ease both;
+    background: white;
+  }
+  .lstrip-item {
+    flex: 1; padding: 12px 8px; text-align: center;
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+  .lstrip-item:last-child { border-right: none; }
+  .lstrip-item .lcode {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; font-weight: 700;
+    display: block; margin-bottom: 2px;
+  }
+  .lstrip-item .lname { font-size: 10px; color: var(--muted); letter-spacing: 0.3px; }
+  .lstrip-item.a1 .lcode { color: #1a6b4a; }
+  .lstrip-item.a2 .lcode { color: #1a9e6a; }
+  .lstrip-item.b1 .lcode { color: #1a3a6b; }
+  .lstrip-item.b2 .lcode { color: #2255aa; }
+  .lstrip-item.c1 .lcode { color: #7a3a8a; }
+  .lstrip-item.c2 .lcode { color: #c9a84c; }
+
+  .start-meta {
+    display: flex; gap: 12px; justify-content: center;
+    margin-bottom: 2rem;
+    animation: riseIn 0.6s 0.4s ease both;
+  }
+  .meta-pill {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border: 1px solid var(--border);
+    border-radius: 30px; font-size: 13px; color: var(--muted);
+    background: white;
+  }
+  .meta-pill strong { color: var(--ink); }
+
+  .btn-go {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 16px 36px;
+    background: var(--ink); color: var(--paper);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px; font-weight: 500;
+    border: none; border-radius: 50px;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(13,13,13,0.2);
+    animation: riseIn 0.6s 0.5s ease both;
+  }
+  .btn-go:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(13,13,13,0.28); }
+  .btn-go:active { transform: scale(0.98); }
+  .arrow { font-size: 20px; transition: transform 0.2s; }
+  .btn-go:hover .arrow { transform: translateX(4px); }
+
+  /* ── QUIZ ── */
+  #s-quiz { padding: 0; }
+
+  .q-topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--paper);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 0;
+  }
+  .q-topbar .wrap { display: flex; align-items: center; gap: 12px; }
+  .q-num { font-size: 13px; color: var(--muted); white-space: nowrap; min-width: 80px; }
+  .q-bar { flex: 1; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .q-bar-fill { height: 100%; background: var(--gold); border-radius: 2px; transition: width 0.4s ease; }
+  .q-timer {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 13px; font-weight: 500;
+    padding: 5px 12px; border-radius: 20px;
+    border: 1px solid var(--border); background: white;
+    min-width: 64px; justify-content: center;
+    transition: all 0.3s;
+  }
+  .q-timer.warn { border-color: var(--red); color: var(--red); background: #fdf0ef; }
+
+  .q-body { flex: 1; padding: 2rem 0 3rem; }
+  .q-body .wrap { max-width: 680px; }
+
+  .lvl-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 11px; font-weight: 500; letter-spacing: 0.5px;
+    margin-bottom: 1rem; border: 1px solid;
+  }
+  .lvl-chip.A1 { color: #1a6b4a; border-color: #1a6b4a30; background: #f0faf5; }
+  .lvl-chip.A2 { color: #1a9e6a; border-color: #1a9e6a30; background: #edfaf4; }
+  .lvl-chip.B1 { color: #1a3a6b; border-color: #1a3a6b30; background: #f0f4fa; }
+  .lvl-chip.B2 { color: #2255aa; border-color: #2255aa30; background: #eef3fc; }
+  .lvl-chip.C1 { color: #7a3a8a; border-color: #7a3a8a30; background: #f8f0fa; }
+  .lvl-chip.C2 { color: #a07820; border-color: #c9a84c40; background: #fdf8ef; }
+
+  .q-type-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.75rem; }
+
+  .q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(20px, 3.5vw, 26px);
+    font-weight: 400; line-height: 1.45;
+    margin-bottom: 2rem;
+    animation: slideQ 0.3s ease;
+  }
+
+  @keyframes slideQ { from { opacity:0; transform: translateX(-12px); } to { opacity:1; transform: none; } }
+
+  .opts-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 2rem; }
+
+  .opt {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: white;
+    cursor: pointer;
+    font-size: 15px;
+    color: var(--ink);
+    text-align: left;
+    transition: all 0.18s;
+    animation: optIn 0.3s ease both;
+  }
+  .opt:nth-child(1) { animation-delay: 0.03s; }
+  .opt:nth-child(2) { animation-delay: 0.07s; }
+  .opt:nth-child(3) { animation-delay: 0.11s; }
+  .opt:nth-child(4) { animation-delay: 0.15s; }
+  @keyframes optIn { from { opacity:0; transform: translateY(6px); } to { opacity:1; transform: none; } }
+
+  .opt:hover:not(:disabled) {
+    border-color: var(--gold);
+    background: #fdf8ef;
+    transform: translateX(4px);
+  }
+  .opt-letter {
+    width: 28px; height: 28px; border-radius: 8px;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 500; flex-shrink: 0;
+    color: var(--muted); background: var(--cream);
+    transition: all 0.18s;
+  }
+  .opt.selected { border-color: var(--ink); background: var(--cream); }
+  .opt.selected .opt-letter { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .opt.correct { border-color: var(--green)!important; background: #edf7f2!important; }
+  .opt.correct .opt-letter { background: var(--green); color: white; border-color: var(--green); }
+  .opt.wrong { border-color: var(--red)!important; background: #fef0ef!important; }
+  .opt.wrong .opt-letter { background: var(--red); color: white; border-color: var(--red); }
+  .opt:disabled { cursor: default; }
+
+  .btn-next {
+    display: none;
+    padding: 13px 28px;
+    background: var(--ink); color: var(--paper);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px; font-weight: 500;
+    border: none; border-radius: 50px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .btn-next.show { display: inline-flex; align-items: center; gap: 8px; animation: optIn 0.25s ease; }
+  .btn-next:hover { opacity: 0.82; transform: translateX(3px); }
+
+  /* ── RESULT ── */
+  #s-result {
+    padding: 4rem 0 3rem;
+    align-items: stretch;
+  }
+
+  .res-top {
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+    background: white;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .res-top::before {
+    content: '';
+    position: absolute;
+    top: -40px; left: -40px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, var(--gold-light) 0%, transparent 70%);
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  .res-eyebrow { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; }
+  .res-big {
+    font-family: 'Playfair Display', serif;
+    font-size: 90px; font-weight: 900;
+    line-height: 1; letter-spacing: -3px;
+    margin-bottom: 0.25rem;
+  }
+  .res-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-style: italic;
+    color: var(--muted); margin-bottom: 1rem;
+  }
+  .res-desc { font-size: 15px; color: var(--muted); line-height: 1.7; max-width: 420px; margin: 0 auto; }
+
+  .res-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 10px; margin-bottom: 1.25rem;
+  }
+  .stat-box {
+    background: white; border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px; text-align: center;
+  }
+  .stat-box .sv {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px; font-weight: 700; display: block; margin-bottom: 4px;
+  }
+  .stat-box .sl { font-size: 12px; color: var(--muted); }
+
+  .breakdown-card {
+    background: white; border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .bc-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 1rem; }
+  .bc-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 13px; }
+  .bc-lbl { width: 28px; font-family: 'Playfair Display', serif; font-weight: 700; font-size: 15px; }
+  .bc-wrap { flex: 1; height: 8px; background: var(--cream); border-radius: 4px; overflow: hidden; }
+  .bc-fill { height: 100%; border-radius: 4px; transition: width 0.8s cubic-bezier(0.34,1.56,0.64,1); }
+  .bc-score { width: 36px; text-align: right; color: var(--muted); font-size: 12px; }
+
+  .res-actions { display: flex; gap: 10px; }
+  .btn-share {
+    flex: 1; padding: 14px;
+    background: var(--ink); color: var(--paper);
+    font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500;
+    border: none; border-radius: 50px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: opacity 0.2s;
+  }
+  .btn-share:hover { opacity: 0.82; }
+  .btn-retry {
+    flex: 1; padding: 14px;
+    background: white; color: var(--ink);
+    font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500;
+    border: 1px solid var(--border); border-radius: 50px; cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-retry:hover { background: var(--cream); }
+
+  .share-toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: var(--paper);
+    padding: 10px 20px; border-radius: 30px; font-size: 14px;
+    opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 999;
+    white-space: nowrap;
+  }
+  .share-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* Divider ornament */
+  .ornament { text-align: center; color: var(--gold); font-size: 18px; letter-spacing: 8px; margin: 1.5rem 0; }
+
+  @media (max-width: 500px) {
+    .level-strip { display: grid; grid-template-columns: repeat(3,1fr); }
+    .lstrip-item { border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .start-meta { flex-wrap: wrap; }
+    .res-stats { grid-template-columns: repeat(3,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ START ═══ -->
+<div id="s-start" class="screen active">
+  <div class="wrap" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 1.25rem;">
+
+    <div class="badge-row">
+      <span class="badge">🇬🇧 English</span>
+      <span class="badge">Official CEFR Scale</span>
+      <span class="badge">Free · No signup</span>
+    </div>
+
+    <h1 class="hero-title">
+      Know Your<br><span>Level.</span>
+    </h1>
+
+    <p class="hero-sub">30 questions · 6 levels · 25 seconds each.<br>Find out exactly where you stand — from beginner to mastery.</p>
+
+    <div class="level-strip">
+      <div class="lstrip-item a1"><span class="lcode">A1</span><span class="lname">Beginner</span></div>
+      <div class="lstrip-item a2"><span class="lcode">A2</span><span class="lname">Elementary</span></div>
+      <div class="lstrip-item b1"><span class="lcode">B1</span><span class="lname">Intermediate</span></div>
+      <div class="lstrip-item b2"><span class="lcode">B2</span><span class="lname">Upper-Int.</span></div>
+      <div class="lstrip-item c1"><span class="lcode">C1</span><span class="lname">Advanced</span></div>
+      <div class="lstrip-item c2"><span class="lcode">C2</span><span class="lname">Proficient</span></div>
+    </div>
+
+    <div class="start-meta">
+      <div class="meta-pill">⏱ <strong>25s</strong>&nbsp;per question</div>
+      <div class="meta-pill">📝 <strong>30</strong>&nbsp;questions</div>
+      <div class="meta-pill">🎯 Grammar + Vocabulary</div>
+    </div>
+
+    <button class="btn-go" onclick="startTest()">
+      Start the test <span class="arrow">→</span>
+    </button>
+
+    <p style="margin-top:1.5rem;font-size:13px;color:var(--muted);">Share this page with anyone — it works on any device.</p>
+  </div>
+</div>
+
+<!-- ═══ QUIZ ═══ -->
+<div id="s-quiz" class="screen">
+  <div class="q-topbar">
+    <div class="wrap">
+      <span class="q-num" id="q-num">1 / 30</span>
+      <div class="q-bar"><div class="q-bar-fill" id="q-bar" style="width:3%"></div></div>
+      <div class="q-timer" id="q-timer">⏱ <span id="t-val">25</span></div>
+    </div>
+  </div>
+  <div class="q-body">
+    <div class="wrap">
+      <span class="lvl-chip" id="lvl-chip">A1</span>
+      <div class="q-type-label" id="q-type"></div>
+      <div class="q-text" id="q-text"></div>
+      <div class="opts-grid" id="opts"></div>
+      <button class="btn-next" id="btn-next" onclick="nextQ()">Next question →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RESULT ═══ -->
+<div id="s-result" class="screen">
+  <div class="wrap" style="flex:1;">
+    <div class="res-top">
+      <div class="res-eyebrow">Your English Level</div>
+      <div class="res-big" id="r-level">B2</div>
+      <div class="res-name" id="r-name">Upper-Intermediate</div>
+      <div class="ornament">✦ ✦ ✦</div>
+      <div class="res-desc" id="r-desc"></div>
+    </div>
+
+    <div class="res-stats">
+      <div class="stat-box"><span class="sv" id="r-correct">—</span><div class="sl">Correct answers</div></div>
+      <div class="stat-box"><span class="sv" id="r-pct">—</span><div class="sl">Accuracy</div></div>
+      <div class="stat-box"><span class="sv" id="r-time">—</span><div class="sl">Avg. seconds</div></div>
+    </div>
+
+    <div class="breakdown-card">
+      <div class="bc-title">Score by level</div>
+      <div id="bc-rows"></div>
+    </div>
+
+    <div class="res-actions">
+      <button class="btn-share" onclick="shareTest()">📤 Share this test</button>
+      <button class="btn-retry" onclick="retryTest()">↩ Retry</button>
+    </div>
+  </div>
+</div>
+
+<div class="share-toast" id="toast">✓ Link copied to clipboard!</div>
+
+<script>
+const QUESTIONS = [
+  {level:'A1',type:'Grammar',q:'I ___ a student.',opts:['am','is','are','be'],ans:0},
+  {level:'A1',type:'Vocabulary',q:'What color is the sky on a clear day?',opts:['Red','Blue','Green','Yellow'],ans:1},
+  {level:'A1',type:'Grammar',q:'She ___ coffee every morning.',opts:['drink','drinks','drinking','drank'],ans:1},
+  {level:'A1',type:'Grammar',q:'There ___ two cats in the garden.',opts:['is','am','are','be'],ans:2},
+  {level:'A1',type:'Vocabulary',q:'Which word means "not big"?',opts:['Tall','Heavy','Small','Wide'],ans:2},
+  {level:'A2',type:'Grammar',q:'I ___ television when you called.',opts:['watch','watched','was watching','have watched'],ans:2},
+  {level:'A2',type:'Vocabulary',q:'"The soup has no taste at all." Which word best describes it?',opts:['Delicious','Tasteless','Spicy','Bitter'],ans:1},
+  {level:'A2',type:'Grammar',q:'She has ___ to Paris three times.',opts:['gone','went','go','been'],ans:3},
+  {level:'A2',type:'Grammar',q:'___ you mind opening the window?',opts:['Do','Would','Should','Shall'],ans:1},
+  {level:'A2',type:'Vocabulary',q:'What does "frequently" mean?',opts:['Rarely','Never','Often','Slowly'],ans:2},
+  {level:'B1',type:'Grammar',q:'By the time she arrived, we ___ for two hours.',opts:['waited','have been waiting','had been waiting','were waiting'],ans:2},
+  {level:'B1',type:'Vocabulary',q:'The new law was ___ by parliament last week.',opts:['enforced','passed','made','given'],ans:1},
+  {level:'B1',type:'Grammar',q:'If I ___ rich, I would travel the world.',opts:['am','was','were','be'],ans:2},
+  {level:'B1',type:'Grammar',q:'She suggested ___ earlier to avoid traffic.',opts:['leave','to leave','leaving','left'],ans:2},
+  {level:'B1',type:'Vocabulary',q:'Which word means "to officially end a law"?',opts:['Enforce','Repeal','Enact','Amend'],ans:1},
+  {level:'B2',type:'Grammar',q:'Not until he left the room ___ that the keys were missing.',opts:['she realized','realized she','did she realize','she did realize'],ans:2},
+  {level:'B2',type:'Vocabulary',q:'"The politician's speech was ___ — full of vague promises." Best word:',opts:['Ambiguous','Precise','Coherent','Vivid'],ans:0},
+  {level:'B2',type:'Grammar',q:'The report ___ finished by tomorrow, or there will be consequences.',opts:['should have been','must have','had better be','ought to have'],ans:2},
+  {level:'B2',type:'Vocabulary',q:'Choose the word closest in meaning to "ubiquitous":',opts:['Rare','Omnipresent','Subtle','Temporary'],ans:1},
+  {level:'B2',type:'Grammar',q:'___ having studied hard, she failed the exam.',opts:['Despite','Although','Even','In spite'],ans:0},
+  {level:'C1',type:'Grammar',q:'"She ___ have left early — her coat is still here." Which is correct?',opts:["Can't","Mustn't","Shouldn't","Needn't"],ans:0},
+  {level:'C1',type:'Vocabulary',q:'Which word best fits: "His ___ remarks offended everyone."',opts:['Acerbic','Lucid','Benign','Subdued'],ans:0},
+  {level:'C1',type:'Grammar',q:'Scarcely ___ sat down when the phone rang.',opts:['had he','he had','did he','he did'],ans:0},
+  {level:'C1',type:'Vocabulary',q:'What does "propitious" mean?',opts:['Unfortunate','Favorable','Dangerous','Obscure'],ans:1},
+  {level:'C1',type:'Grammar',q:'___ the project been completed on time, the client would not have complained.',opts:['Had','If','Should','Were'],ans:0},
+  {level:'C2',type:'Vocabulary',q:'"Tendentious" writing is best described as:',opts:['Objective','Biased toward a cause','Unclear','Unnecessarily long'],ans:1},
+  {level:'C2',type:'Grammar',q:'Which sentence is grammatically correct?',opts:['He is said to have been working on this for years.','He is said to work on this for years.','He says to have worked on this for years.','He is saying to have worked on this for years.'],ans:0},
+  {level:'C2',type:'Vocabulary',q:'What does "lacuna" refer to?',opts:['A missing part or gap','An ancient manuscript','A formal legal term','A rhetorical device'],ans:0},
+  {level:'C2',type:'Grammar',q:'"___ it not been for his intervention, the situation would have worsened." Fill in:',opts:['Had','Were','Should','Did'],ans:0},
+  {level:'C2',type:'Vocabulary',q:'Which word means "to speak at tedious, excessive length"?',opts:['Expatiate','Elucidate','Enunciate','Extrapolate'],ans:0},
+];
+
+const LEVEL_INFO = {
+  A1:{name:'Beginner',color:'#1a6b4a',bar:'#1a9e6a',desc:'You know basic words and greetings. Keep building vocabulary and simple phrases — every expert was once a beginner.'},
+  A2:{name:'Elementary',color:'#1a9e6a',bar:'#5DCAA5',desc:'You can handle simple daily conversations. Your foundation is solid — now it\'s time to expand your grammar and vocabulary.'},
+  B1:{name:'Intermediate',color:'#1a3a6b',bar:'#378ADD',desc:'You can communicate in familiar situations and express your ideas. You\'re at the global average — a great milestone!'},
+  B2:{name:'Upper-Intermediate',color:'#2255aa',bar:'#6b9fe0',desc:'You speak with confidence on a range of topics and follow complex conversations. You\'re approaching real fluency.'},
+  C1:{name:'Advanced',color:'#7a3a8a',bar:'#b47abb',desc:'You use English flexibly for academic, professional and social purposes. Your level opens doors worldwide.'},
+  C2:{name:'Proficient',color:'#a07820',bar:'#c9a84c',desc:'Near-native mastery. You understand and express almost anything with precision and nuance. Exceptional!'},
+};
+
+let qs=[], cur=0, answers=[], timer=null, tLeft=25, totalT=0;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+
+function startTest(){
+  qs=shuffle([...QUESTIONS]);
+  cur=0;answers=[];totalT=0;
+  show('s-quiz');renderQ();
+}
+
+function renderQ(){
+  const q=qs[cur],total=qs.length;
+  document.getElementById('q-num').textContent=`${cur+1} / ${total}`;
+  document.getElementById('q-bar').style.width=`${((cur+1)/total)*100}%`;
+  const chip=document.getElementById('lvl-chip');
+  chip.textContent=q.level;chip.className='lvl-chip '+q.level;
+  document.getElementById('q-type').textContent=q.type;
+  document.getElementById('q-text').textContent=q.q;
+  const opts=document.getElementById('opts');
+  opts.innerHTML='';
+  ['A','B','C','D'].forEach((l,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.innerHTML=`<span class="opt-letter">${l}</span><span>${q.opts[i]}</span>`;
+    btn.onclick=()=>pick(i);
+    opts.appendChild(btn);
+  });
+  document.getElementById('btn-next').classList.remove('show');
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(timer);tLeft=25;
+  const tv=document.getElementById('t-val'),tb=document.getElementById('q-timer');
+  tv.textContent=tLeft;tb.classList.remove('warn');
+  timer=setInterval(()=>{
+    tLeft--;tv.textContent=tLeft;
+    if(tLeft<=8)tb.classList.add('warn');
+    if(tLeft<=0){clearInterval(timer);autoSkip();}
+  },1000);
+}
+
+function autoSkip(){
+  const q=qs[cur];answers.push(-1);totalT+=25;
+  highlight(-1,q.ans);
+  document.getElementById('btn-next').classList.add('show');
+}
+
+function pick(idx){
+  clearInterval(timer);
+  const spent=25-tLeft;
+  answers.push(idx);totalT+=spent;
+  highlight(idx,qs[cur].ans);
+  document.getElementById('btn-next').classList.add('show');
+}
+
+function highlight(sel,correct){
+  document.querySelectorAll('.opt').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===correct)b.classList.add('correct');
+    else if(i===sel)b.classList.add('wrong');
+  });
+}
+
+function nextQ(){
+  cur++;
+  if(cur>=qs.length)showResults();
+  else renderQ();
+}
+
+function showResults(){
+  clearInterval(timer);
+  const order=['A1','A2','B1','B2','C1','C2'];
+  const sc={},tot={};
+  order.forEach(l=>{sc[l]=0;tot[l]=0;});
+  let correct=0;
+  qs.forEach((q,i)=>{tot[q.level]++;if(answers[i]===q.ans){correct++;sc[q.level]++;}});
+  const pct=correct/qs.length;
+
+  // Weighted level determination
+  let wsum=0,wcount=0;
+  order.forEach((l,li)=>{
+    if(tot[l]>0){wsum+=(sc[l]/tot[l])*(li+1);wcount++;}
+  });
+  const avg=wsum/wcount;
+  let finalLevel;
+  if(avg<1.4)finalLevel='A1';
+  else if(avg<2.2)finalLevel='A2';
+  else if(avg<3.2)finalLevel='B1';
+  else if(avg<4.2)finalLevel='B2';
+  else if(avg<5.1)finalLevel='C1';
+  else finalLevel='C2';
+
+  const info=LEVEL_INFO[finalLevel];
+  const rl=document.getElementById('r-level');
+  rl.textContent=finalLevel;rl.style.color=info.color;
+  document.getElementById('r-name').textContent=info.name;
+  document.getElementById('r-desc').textContent=info.desc;
+  document.getElementById('r-correct').textContent=`${correct}/${qs.length}`;
+  document.getElementById('r-pct').textContent=`${Math.round(pct*100)}%`;
+  document.getElementById('r-time').textContent=`${Math.round(totalT/qs.length)}s`;
+
+  const rows=document.getElementById('bc-rows');rows.innerHTML='';
+  order.forEach(l=>{
+    const t=tot[l],s=sc[l],ratio=t>0?s/t:0;
+    const info=LEVEL_INFO[l];
+    const row=document.createElement('div');
+    row.className='bc-row';
+    row.innerHTML=`<span class="bc-lbl">${l}</span><div class="bc-wrap"><div class="bc-fill" style="width:0%;background:${info.bar}" data-w="${Math.round(ratio*100)}"></div></div><span class="bc-score">${s}/${t}</span>`;
+    rows.appendChild(row);
+  });
+  show('s-result');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    document.querySelectorAll('.bc-fill').forEach(b=>{b.style.width=b.dataset.w+'%';});
+  }));
+}
+
+function retryTest(){show('s-start');}
+
+function shareTest(){
+  const url=window.location.href.split('?')[0];
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(url).then(()=>{
+      const t=document.getElementById('toast');
+      t.classList.add('show');
+      setTimeout(()=>t.classList.remove('show'),2500);
+    });
+  } else {
+    const ta=document.createElement('textarea');
+    ta.value=url;document.body.appendChild(ta);ta.select();
+    document.execCommand('copy');document.body.removeChild(ta);
+    const t=document.getElementById('toast');
+    t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);
+  }
+}
+</script>
+</body>
+</html>
